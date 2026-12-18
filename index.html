@@ -1,0 +1,1043 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storify | Stories, thoughts, and everyday reflections</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Plus Jakarta Sans & Inter Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brandPurple: '#5B21B6',
+            brandPurpleBright: '#6D28D9',
+            brandLime: '#84CC16',
+            brandLimeBright: '#4ADE80',
+            brandLimePill: '#C5F3B8',
+            cardDark: '#0F0F12',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFFFF;
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Soft lime-green gradient pill badge matching reference aesthetic */
+    .pill-lime {
+      background: linear-gradient(135deg, #DCFCE7 0%, #C5F3B8 100%);
+      color: #14532D;
+    }
+
+    /* Neon green glow ring on the dark featured card */
+    .glow-ring {
+      box-shadow: 0 0 34px rgba(132, 204, 22, 0.55), inset 0 0 22px rgba(74, 222, 128, 0.25);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float-1 { animation: floatSlow 3.6s ease-in-out infinite; }
+    .animate-float-2 { animation: floatSlow 4.2s ease-in-out 0.6s infinite; }
+    .animate-float-3 { animation: floatSlow 3.9s ease-in-out 1.2s infinite; }
+    .animate-float-4 { animation: floatSlow 4.5s ease-in-out 1.8s infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-950">
+
+  <!-- =========================================================
+       1. TOP NAVIGATION BAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Storify Logo (Purple Hexagon Checkmark Icon + Brand Name) -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+          <svg viewBox="0 0 44 44" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M22 2.5L38.5 12V32L22 41.5L5.5 32V12L22 2.5Z" fill="#5B21B6"/>
+            <circle cx="22" cy="22" r="10.5" fill="#FFFFFF"/>
+            <path d="M16.5 22.5L20.5 26.5L33 13" stroke="#84CC16" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span id="display-brand-name" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-brandPurple">
+          Storify
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-gray-700">
+        <a href="#featured" class="hover:text-brandPurple transition-colors">Featured</a>
+        <a href="#reading-room" class="hover:text-brandPurple transition-colors">Reading Room</a>
+        <a href="#reviews" class="hover:text-brandPurple transition-colors">Reviews</a>
+        <button type="button" onclick="openCustomizer('write')" class="px-5 py-2.5 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white transition-all shadow-sm">
+          + Write a Post
+        </button>
+      </nav>
+
+      <!-- Mobile Hamburger Toggle -->
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-gray-900 hover:bg-gray-100 focus:outline-none">
+        <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 px-5 pt-2 pb-5 space-y-1.5 shadow-lg">
+      <a href="#featured" class="block py-2.5 px-3 rounded-xl font-semibold text-gray-800 hover:bg-purple-50 hover:text-brandPurple">Featured</a>
+      <a href="#reading-room" class="block py-2.5 px-3 rounded-xl font-semibold text-gray-800 hover:bg-purple-50 hover:text-brandPurple">Reading Room</a>
+      <a href="#reviews" class="block py-2.5 px-3 rounded-xl font-semibold text-gray-800 hover:bg-purple-50 hover:text-brandPurple">Reviews</a>
+      <button type="button" onclick="openCustomizer('write')" class="w-full py-3 px-4 mt-2 text-center rounded-full font-semibold bg-brandPurple text-white">
+        + Write a Post
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         2. HERO SECTION (Crisp White + Lime Pill + Two-Tone Headline)
+    ========================================================== -->
+    <section class="pt-10 pb-8 sm:pt-16 sm:pb-12 px-5 sm:px-8 max-w-4xl mx-auto text-center">
+      <!-- Soft Lime-Green Pill Badge -->
+      <div class="inline-flex items-center justify-center px-5 py-1.5 rounded-full pill-lime text-xs sm:text-sm font-semibold tracking-wide mb-6 shadow-xs">
+        <span id="display-pill-text">Creative Journal</span>
+      </div>
+
+      <!-- Bold Two-Tone Headline -->
+      <h1 class="text-3xl sm:text-5xl md:text-[54px] font-extrabold tracking-tight text-gray-900 leading-[1.15] mb-5">
+        <span id="display-hero-prefix">Stories, thoughts, and</span>
+        <span id="display-hero-highlight" class="text-brandPurpleBright">everyday reflections</span>
+      </h1>
+
+      <!-- Inviting Subtext -->
+      <p id="display-hero-subtitle" class="max-w-xl mx-auto text-base sm:text-lg text-gray-600 leading-relaxed mb-8">
+        Written by David—a personal space for honest 10th-grade reflections, daily mood notes, minimalist style thoughts, and positive conversations.
+      </p>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <a href="#short-stories" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white font-semibold text-sm sm:text-base transition-all shadow-md hover:shadow-lg">
+          Short Stories
+        </a>
+        <a href="#reading-room" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gray-100 hover:bg-green-100 text-gray-900 hover:text-emerald-950 font-semibold text-sm sm:text-base transition-all">
+          Reading Room
+        </a>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. DARK ROUNDED FEATURE CARD ("Hard Times of a 10th Grader")
+    ========================================================== -->
+    <section id="featured" class="px-4 sm:px-8 pb-16 max-w-3xl mx-auto">
+      <div class="bg-cardDark text-white rounded-[30px] sm:rounded-[36px] pt-10 sm:pt-12 px-6 sm:px-12 pb-0 overflow-hidden shadow-2xl relative border border-neutral-800">
+        
+        <!-- Top Pill Label -->
+        <div class="flex justify-center mb-5">
+          <span class="px-4 py-1 rounded-full bg-neutral-800/90 border border-neutral-700 text-brandLimeBright text-xs font-semibold tracking-wide uppercase">
+            Featured Story &bull; By David
+          </span>
+        </div>
+
+        <!-- Featured Title & Excerpt -->
+        <div class="text-center max-w-lg mx-auto mb-7">
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3.5">
+            Hard Times of a 10th Grader
+          </h2>
+          <p class="text-sm sm:text-base text-gray-300 leading-relaxed mb-6">
+            I used to think 10th grade would be easy—until exams, math anxiety, and high expectations hit all at once. Here is how I bounced back.
+          </p>
+          <button type="button" onclick="openPostById(1)" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brandLimePill hover:bg-green-200 text-gray-950 font-bold text-sm transition-all shadow-lg hover:scale-[1.02]">
+            <span>Read Full Story</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Glowing Neon Green Circular Ring + Floating Badges -->
+        <div class="relative w-full max-w-[340px] sm:max-w-[400px] h-[255px] sm:h-[295px] mx-auto flex items-end justify-center mt-2">
+          
+          <!-- Outer Bright Neon Green Ring -->
+          <div class="w-[255px] h-[255px] sm:w-[300px] sm:h-[300px] rounded-full border-[4px] border-brandLime glow-ring absolute -bottom-10 flex items-center justify-center bg-gradient-to-b from-purple-600/20 to-neutral-900">
+            <!-- Inner Warm Coral Circle -->
+            <div class="w-[210px] h-[210px] sm:w-[248px] sm:h-[248px] rounded-full bg-gradient-to-tr from-[#E07A5F] to-[#F4A261] flex flex-col items-center justify-center p-4 text-center shadow-inner relative overflow-hidden">
+              <!-- Stylized Student & Journal Illustration SVG -->
+              <svg viewBox="0 0 180 180" class="w-36 h-36 sm:w-44 sm:h-44 mt-3" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M36 122C54 114 74 116 90 126C106 116 126 114 144 122V166C126 158 106 160 90 170C74 160 54 158 36 166V122Z" fill="#1E1B4B"/>
+                <path d="M43 127C58 121 75 123 90 131C105 123 122 121 137 127V158C122 152 105 154 90 162C75 154 58 152 43 158V127Z" fill="#F8FAFC"/>
+                <line x1="90" y1="131" x2="90" y2="162" stroke="#CBD5E1" stroke-width="2"/>
+                <circle cx="90" cy="70" r="25" fill="#FDE68A"/>
+                <path d="M63 68C63 53 75 41 90 41C105 41 117 53 117 68" stroke="#5B21B6" stroke-width="8" stroke-linecap="round"/>
+                <rect x="56" y="60" width="10" height="21" rx="5" fill="#84CC16"/>
+                <rect x="114" y="60" width="10" height="21" rx="5" fill="#84CC16"/>
+                <path d="M82 76C85 79.5 95 79.5 98 76" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="81" cy="67" r="2.5" fill="#111827"/>
+                <circle cx="99" cy="67" r="2.5" fill="#111827"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Top Floating Circular Badge (Book Icon) -->
+          <div class="animate-float-1 absolute top-0 left-1/2 -translate-x-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FDE68A] border-4 border-cardDark shadow-xl flex items-center justify-center z-10">
+            <svg class="w-8 h-8 sm:w-10 sm:h-10 text-brandPurple" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+
+          <!-- Left Floating Circular Badge (Pencil Icon) -->
+          <div class="animate-float-2 absolute left-3 sm:left-7 top-16 sm:top-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#C5F3B8] border-4 border-cardDark shadow-xl flex items-center justify-center z-10">
+            <svg class="w-8 h-8 text-emerald-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+          </div>
+
+          <!-- Right Floating Circular Badge (Sparkle Icon) -->
+          <div class="animate-float-3 absolute right-4 sm:right-8 top-14 sm:top-16 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-purple-900 border-4 border-cardDark shadow-xl flex items-center justify-center z-10">
+            <svg class="w-7 h-7 text-brandLime" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+            </svg>
+          </div>
+
+          <!-- Bottom Right Floating Circular Badge (Coding / Laptop Icon) -->
+          <div class="animate-float-4 absolute right-3 sm:right-6 bottom-5 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-pink-100 border-4 border-cardDark shadow-xl flex items-center justify-center z-10">
+            <svg class="w-8 h-8 text-brandPurple" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+          </div>
+
+          <!-- Bottom Left Floating Circular Badge (Chat / Review Icon) -->
+          <div class="animate-float-2 absolute left-5 sm:left-10 bottom-4 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-indigo-950 border-4 border-cardDark shadow-xl flex items-center justify-center z-10">
+            <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+            </svg>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3B. DEDICATED SHORT STORIES SPOTLIGHT ("The Note That Stayed")
+    ========================================================== -->
+    <section id="short-stories" class="px-5 sm:px-8 pb-8 max-w-5xl mx-auto">
+      <div class="rounded-3xl border border-purple-200 bg-gradient-to-br from-purple-50/90 via-white to-green-50/70 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3.5 py-1 rounded-full bg-purple-100 text-brandPurple text-xs font-bold">
+              Short Stories
+            </span>
+            <span class="text-xs font-semibold text-gray-500">By David &bull; 3 min read</span>
+          </div>
+          <button type="button" onclick="filterPosts('Short Stories'); document.getElementById('reading-room').scrollIntoView({ behavior: 'smooth' });"
+            class="text-xs font-bold text-brandPurple hover:underline self-start sm:self-auto">
+            View in Short Stories Tab &rarr;
+          </button>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 mb-2">
+          The Note That Stayed
+        </h2>
+        <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-5 max-w-3xl">
+          David used to fill arenas with his voice until debt cost him his penthouse, jealousy strained his bond with Serena, and a night of grief and anger led to an honest apology and a fresh start.
+        </p>
+        <button type="button" onclick="openPostById(4)"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white font-bold text-xs sm:text-sm transition-all shadow-sm">
+          <span>Read Full Story</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. READING ROOM SECTION (Filterable Stories & Reflections)
+    ========================================================== -->
+    <section id="reading-room" class="py-10 sm:py-14 px-5 sm:px-8 max-w-5xl mx-auto">
+      <div class="text-center mb-8 sm:mb-10">
+        <span class="inline-block px-4 py-1.5 rounded-full pill-lime text-xs sm:text-sm font-semibold mb-3">
+          Reading Room
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">
+          Stories &amp; <span class="text-brandPurpleBright">Daily Thoughts</span>
+        </h2>
+        <p class="text-gray-600 text-sm sm:text-base mt-2 max-w-lg mx-auto">
+          Click any card to read David's full reflection, or filter by category below.
+        </p>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-6">
+          <button type="button" onclick="filterPosts('All')" data-filter="All"
+            class="filter-btn px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-brandPurple text-white shadow-xs transition-all">
+            All
+          </button>
+          <button type="button" onclick="filterPosts('Short Stories')" data-filter="Short Stories"
+            class="filter-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-purple-50 hover:text-brandPurple transition-all">
+            Short Stories
+          </button>
+          <button type="button" onclick="filterPosts('Moods & Thoughts')" data-filter="Moods & Thoughts"
+            class="filter-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-purple-50 hover:text-brandPurple transition-all">
+            Moods &amp; Thoughts
+          </button>
+          <button type="button" onclick="filterPosts('Reviews')" data-filter="Reviews"
+            class="filter-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-purple-50 hover:text-brandPurple transition-all">
+            Reviews
+          </button>
+        </div>
+      </div>
+
+      <!-- Story Cards Grid -->
+      <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically from posts array -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. READER REVIEWS & COMMENTS BOX (Directly Below Story Cards)
+    ========================================================== -->
+    <section id="reviews" class="py-10 sm:py-14 px-5 sm:px-8 max-w-4xl mx-auto">
+      <div class="rounded-[30px] bg-purple-50/75 border border-purple-100 p-6 sm:p-10 shadow-xs">
+        <div class="text-center mb-7">
+          <span class="inline-block px-4 py-1 rounded-full pill-lime text-xs font-bold mb-2.5">
+            Community Corner
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+            Reader <span class="text-brandPurpleBright">Reviews &amp; Comments</span>
+          </h2>
+          <p class="text-sm sm:text-base text-gray-600 mt-1.5 max-w-lg mx-auto">
+            Have thoughts on minimalist fashion, school stress, or daily routines? Pick a story below and share your review!
+          </p>
+        </div>
+
+        <!-- Review Submission Form -->
+        <form id="review-form" class="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100 shadow-xs space-y-4 mb-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="review-story-select" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1.5">
+                Select Story
+              </label>
+              <select id="review-story-select" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none text-sm bg-white font-medium text-gray-800">
+                <!-- Populated dynamically with post titles -->
+              </select>
+            </div>
+            <div>
+              <label for="review-author" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1.5">
+                Your Name (or Nickname)
+              </label>
+              <input id="review-author" type="text" required placeholder="e.g., Alex" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="review-message" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1.5">
+              Your Review or Thoughts
+            </label>
+            <textarea id="review-message" rows="3" required placeholder="Share what you think or if you've felt the same way..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none text-sm"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs text-gray-500">Keep comments kind, positive, and respectful.</span>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white font-bold text-sm transition-all shadow-sm">
+              Post Review
+            </button>
+          </div>
+        </form>
+
+        <!-- Posted Comments Feed -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-gray-700">
+              Recent Reviews (<span id="reviews-count">0</span>)
+            </h3>
+          </div>
+          <div id="reviews-list" class="space-y-3.5">
+            <!-- Rendered dynamically from comments array -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       6. FOOTER
+  ========================================================== -->
+  <footer class="border-t border-gray-100 py-9 px-5 text-center text-xs sm:text-sm text-gray-500 space-y-2.5 mt-6">
+    <p class="font-display font-extrabold text-base text-brandPurple">
+      <span id="footer-brand-name">Storify</span>
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-2 text-gray-600">
+      <span>Created by David &bull; Contact:</span>
+      <a id="display-contact-email" href="mailto:storifynotes@gmail.com" class="font-semibold text-brandPurple hover:underline">
+        storifynotes@gmail.com
+      </a>
+      <button type="button" onclick="copyContactEmail()" class="px-3 py-1 rounded-full bg-gray-100 hover:bg-purple-50 text-gray-800 hover:text-brandPurple font-semibold text-xs transition-colors">
+        Copy Email
+      </button>
+    </div>
+    <p class="text-xs text-gray-400">&copy; <span id="current-year"></span> Storify Creative Journal. Built with clean code &amp; imagination.</p>
+  </footer>
+
+  <!-- =========================================================
+       7. FLOATING BOTTOM-LEFT SETTINGS GEAR BUTTON
+  ========================================================== -->
+  <button type="button" onclick="openCustomizer('design')" title="Customize Storify Theme & Export" aria-label="Customize Storify Theme & Export"
+    class="fixed bottom-5 left-5 z-40 w-12 h-12 rounded-full bg-white text-gray-900 border-2 border-gray-200 shadow-xl hover:scale-105 hover:border-brandPurple transition-all flex items-center justify-center group">
+    <svg class="w-6 h-6 text-gray-800 group-hover:rotate-90 transition-transform duration-300" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       8. FULL-SCREEN STORY / REFLECTION READER MODAL
+  ========================================================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-100 relative">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="reader-category" class="px-3.5 py-1 rounded-full pill-lime text-xs font-bold">Category</span>
+          <span id="reader-author" class="text-xs font-bold text-brandPurple">By David</span>
+          <span id="reader-time" class="text-xs font-medium text-gray-400">&bull; 3 min read</span>
+        </div>
+        <button type="button" onclick="closeReaderModal()" aria-label="Close Story" class="p-2 rounded-full hover:bg-gray-100 text-gray-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <h3 id="reader-title" class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-snug mb-5">
+        Story Title
+      </h3>
+
+      <div id="reader-content" class="space-y-4 text-sm sm:text-base text-gray-700 leading-relaxed">
+        <!-- Full paragraphs injected here -->
+      </div>
+
+      <div class="mt-7 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button type="button" id="reader-review-jump" class="w-full sm:w-auto px-5 py-2.5 rounded-full pill-lime font-bold text-xs sm:text-sm hover:brightness-95 transition-all">
+          Leave a Review on This Story
+        </button>
+        <button type="button" onclick="closeReaderModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white font-bold text-sm transition-colors">
+          Back to Journal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       9. CREATOR DRAWER MODAL (Add Post + Customize Site + Download)
+  ========================================================== -->
+  <div id="customizer-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+        <div>
+          <span class="px-3 py-0.5 rounded-full pill-lime text-xs font-bold">Creator Studio</span>
+          <h3 class="text-xl font-extrabold text-gray-900 mt-1">Write a Post or Customize Site</h3>
+        </div>
+        <button type="button" onclick="closeCustomizer()" class="p-2 rounded-full hover:bg-gray-100 text-gray-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-2xl mt-4">
+        <button type="button" id="drawer-tab-write" onclick="switchDrawerTab('write')" class="py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brandPurple shadow-xs transition-all">
+          + Add New Post
+        </button>
+        <button type="button" id="drawer-tab-design" onclick="switchDrawerTab('design')" class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all">
+          Site Settings &amp; Export
+        </button>
+      </div>
+
+      <!-- PANEL A: ADD NEW POST -->
+      <form id="new-post-form" class="space-y-3.5 mt-5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Category</label>
+            <select id="post-category" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none bg-white">
+              <option value="Moods & Thoughts">Moods &amp; Thoughts</option>
+              <option value="Short Stories">Short Stories</option>
+              <option value="Reviews">Reviews</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Author Name</label>
+            <input id="post-author" type="text" value="David" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Post Title</label>
+          <input id="post-title" type="text" required placeholder="e.g., Sunday Evening Reset" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Short Excerpt (Shown on Card)</label>
+          <input id="post-excerpt" type="text" required placeholder="A 1-sentence summary of your story or reflection..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Full Story or Reflection</label>
+          <textarea id="post-body" rows="4" required placeholder="Write your full story here..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white font-bold text-sm transition-all shadow-md">
+          Publish to Storify
+        </button>
+      </form>
+
+      <!-- PANEL B: SITE CUSTOMIZER & HTML EXPORT -->
+      <div id="site-settings-panel" class="hidden space-y-3.5 mt-5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Brand Name</label>
+            <input id="input-brand" type="text" value="Storify" oninput="updateLiveSite()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-700 mb-1">Green Pill Badge</label>
+            <input id="input-pill" type="text" value="Creative Journal" oninput="updateLiveSite()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Headline First Part</label>
+          <input id="input-hero-prefix" type="text" value="Stories, thoughts, and" oninput="updateLiveSite()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Headline Purple Highlight</label>
+          <input id="input-hero-highlight" type="text" value="everyday reflections" oninput="updateLiveSite()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">Parent-Supervised Contact Email</label>
+          <input id="input-email" type="email" value="storifynotes@gmail.com" oninput="updateLiveSite()" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPurple outline-none" />
+        </div>
+
+        <div class="pt-3 border-t border-gray-100 flex flex-col sm:flex-row gap-2.5">
+          <button type="button" onclick="downloadCustomHTML()" class="flex-1 py-3 px-4 rounded-full bg-brandPurple hover:bg-brandPurpleBright text-white font-bold text-sm transition-all shadow-md">
+            Download index.html
+          </button>
+          <button type="button" onclick="resetAllData()" class="py-3 px-4 rounded-full bg-gray-100 hover:bg-red-50 text-gray-700 hover:text-red-700 font-semibold text-xs">
+            Reset Default Posts
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner (Replaces alert() cleanly) -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden bg-cardDark text-white px-5 py-3 rounded-full shadow-2xl border border-neutral-700 text-xs sm:text-sm font-semibold flex items-center gap-2">
+    <span class="w-2.5 h-2.5 rounded-full bg-brandLimeBright"></span>
+    <span id="toast-text">Updated!</span>
+  </div>
+
+  <script>
+    // Set current year
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    // =========================================================
+    // CACHE CLEANUP & STORAGE KEYS
+    // =========================================================
+    const POSTS_STORAGE_KEY = 'storify_v4_posts';
+    const COMMENTS_STORAGE_KEY = 'storify_v4_comments';
+
+    try {
+      [
+        'storify_posts',
+        'storify_posts_v1',
+        'storify_posts_v2',
+        'storify_posts_v3',
+        'storify_articles',
+        'storify_articles_v1',
+        'storify_articles_v2',
+        'storify_articles_v3',
+        'storify_comments',
+        'storify_comments_v1',
+        'storify_comments_v2',
+        'storify_comments_v3'
+      ].forEach(oldKey => localStorage.removeItem(oldKey));
+    } catch (e) {}
+
+    // =========================================================
+    // DEFAULT POSTS (David's Reflections + Short Story)
+    // =========================================================
+    const defaultPosts = [
+      {
+        id: 1,
+        title: 'Hard Times of a 10th Grader',
+        category: 'Moods & Thoughts',
+        author: 'David',
+        readTime: '3 min read',
+        excerpt: 'I used to think 10th grade would be easy—until exams, math anxiety, and high expectations hit all at once. Here is how I bounced back.',
+        content: [
+          "I, David, am a 10th grader who used to think that Class 10 would be easy compared to Class 9, just as my seniors had told me. Because of that, I didn't take it seriously until the summer vacations ended. My anxiety started increasing when the first-term exams approached, so I tried to study hard just seven days before the exams and managed to complete my syllabus only partially.",
+          "I really struggle with math and often feel stressed whenever I hear about it, especially the competency-based questions. I tried hard to improve by watching math chapter lectures on YouTube, yet I scored only 30/80 in the mid-terms. That left me demotivated, and I stepped away from studying for a week just to refresh my mind.",
+          "After that break, I tried studying math on my own and improved my score in Pre-Boards 1 to 55/80. Even though it still felt low to me, my teacher told me not to stress so much about studies because I can do well in life too—marks are temporary and do not limit my future. Now I am learning new skills like coding and using AI tools, studying with short breaks, and resting on Sundays.",
+          "I also have supportive friends who help me stay stress-free by joking around and playing sports with me. Sometimes I feel like quitting everything because my parents expect so much from me, which has strained our relationship and led to frequent conflicts. Lately, I try to meditate and focus on finding balance instead of letting overwhelming expectations define me. I hope you enjoyed this story—please share your reviews. Thank you for your time, and have a nice and happy life!"
+        ]
+      },
+      {
+        id: 2,
+        title: 'Overthinking, Scrolling, and Finding My Own Track',
+        category: 'Moods & Thoughts',
+        author: 'David',
+        readTime: '3 min read',
+        excerpt: 'Between endless scrolling after school, comparing myself to classmates, and trying to stick to healthy habits, here is what my daily headspace looks like.',
+        content: [
+          "I, David, am glad that you visited my site, Storify. Today, I am sharing my thoughts on my daily routine and the feeling that I am wasting my days. After school, I often catch myself thinking that I am doing nothing with my life besides endlessly scrolling. On top of that, some classmates constantly talk about how productive they are, which makes me overthink and feel anxious about my future—especially when it feels like there is no one around to listen to my thoughts with patience and focus.",
+          "I often spend time alone at home overthinking and scrolling. I tried to build a healthy diet and routine with fresh morning walks in nature and meditation, though I usually struggle to stick with it for more than a week before slipping back off track. Lately, I have started setting boundaries and stepping back from people who bring me down.",
+          "Sometimes I compare my situation with friends who seem less worried about the future or have very different family dynamics. Even when things are comfortable at home, my parents and I have very different thought processes. I often think about becoming independent as a teenager, though I pause because managing my studies has to come first.",
+          "Do you also feel demotivated sometimes in life and have similar thoughts, or a unique perspective of your own? Share it below—I am here to reply to every review and build positive conversations. Thanks for visiting, and stay positive!"
+        ]
+      },
+      {
+        id: 3,
+        title: 'Minimalist Style, Confidence, and Being Myself',
+        category: 'Moods & Thoughts',
+        author: 'David',
+        readTime: '2 min read',
+        excerpt: 'From a simple silver chain and wolf-cut hair routine to dressing for confidence—my thoughts on minimalist fashion and personal style.',
+        content: [
+          "I, David, am back here with you to share my thoughts on style and fashion. I like to keep my look minimalist by wearing just a few simple accessories—like a silver chain and a silver ring—paired with a t-shirt, loose-fit jeans, and a jacket.",
+          "I don't travel very often, yet I still love collecting clothes. I also follow a simple routine for my wavy wolf-cut hair, using a little oil before washing, followed by shampoo, conditioner, and sea salt spray.",
+          "My parents believe that fashion is just a waste of time and money, whereas I feel that personal style helps a person look put-together and feel confident, so I still enjoy expressing myself through it. I dream of a future where I have the freedom to focus on the things I genuinely love and live independently.",
+          "Do you also feel like fashion is about confidence and presence? Share your thoughts in the reviews below!"
+        ]
+      },
+      {
+        id: 4,
+        title: 'The Note That Stayed',
+        category: 'Short Stories',
+        author: 'David',
+        readTime: '3 min read',
+        excerpt: 'David used to fill arenas with his voice until debt cost him his penthouse, jealousy strained his bond with Serena, and a night of grief and anger led to an honest apology and a fresh start.',
+        content: [
+          "David used to fill entire arenas with his voice, his songs echoing across city nights while lights flashed in time to every chorus. When his latest albums stalled and bad investments pulled him into heavy debt, the spotlight faded fast. One by one, the managers left, the royalties dried up, and he had to sell the glass-walled penthouse that once felt like the top of the world—moving into a small, dim apartment that barely held his old guitar and unopened bills.",
+          "While his world shrank, Serena’s business took off. Her design studio landed major contracts, her name appeared in business magazines, and her calendar filled with travel and meetings. David tried to clap for her from the sidelines, yet every headline felt like a reminder of how far he had fallen. Jealousy turned sharp and bitter inside him, pushing him to pick arguments over small things until Serena finally walked away, exhausted by the distance between them.",
+          "Alone with a bottle in the quiet apartment, the frustration boiled over. In a haze of alcohol and anger, he knocked over a side table and sent a ceramic lamp shattering against the wall, the crash loud enough to make his hands shake. Sitting amid the broken pieces, the anger gave way to a raw cry and a long, hoarse scream into the empty room—letting out months of pride, fear, and regret all at once.",
+          "The next morning, sunlight filtered through the curtains onto the mess on the floor. Sober and ashamed, David picked up the pieces slowly and decided he didn't want to lose what truly mattered. Weeks later, after he had started taking real steps to clear his debts and get help, he met Serena at a quiet café near her office. There were no grand promises—just honest apologies, patient listening, and the start of a gentler, steadier bond built on respect rather than rivalry."
+        ]
+      }
+    ];
+
+    const defaultComments = [
+      {
+        id: 'comment-1',
+        storyTitle: 'The Note That Stayed',
+        author: 'David (Author)',
+        message: 'Thanks for reading "The Note That Stayed" and all my reflections on Storify! Let me know what you think in the reviews below.',
+        timestamp: 'Pinned Note'
+      }
+    ];
+
+    // Load or initialize state reliably
+    let posts = [];
+    let comments = [];
+
+    try {
+      const storedPosts = localStorage.getItem(POSTS_STORAGE_KEY);
+      const parsedPosts = storedPosts ? JSON.parse(storedPosts) : null;
+      if (Array.isArray(parsedPosts) && parsedPosts.some(p => p && p.category === 'Short Stories')) {
+        posts = parsedPosts;
+      } else {
+        posts = [...defaultPosts];
+        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(posts));
+      }
+
+      const storedComments = localStorage.getItem(COMMENTS_STORAGE_KEY);
+      const parsedComments = storedComments ? JSON.parse(storedComments) : null;
+      if (Array.isArray(parsedComments) && parsedComments.length > 0) {
+        comments = parsedComments;
+      } else {
+        comments = [...defaultComments];
+        localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(comments));
+      }
+    } catch (e) {
+      posts = [...defaultPosts];
+      comments = [...defaultComments];
+    }
+
+    let activeFilter = 'All';
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      hamburgerIcon.classList.toggle('hidden', !isHidden);
+      closeIcon.classList.toggle('hidden', isHidden);
+    });
+
+    mobileMenu.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        hamburgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      });
+    });
+
+    // Category Badge Helper
+    function getCategoryBadgeClass(category) {
+      if (category === 'Short Stories') return 'bg-purple-100 text-brandPurple';
+      if (category === 'Moods & Thoughts') return 'pill-lime';
+      return 'bg-amber-100 text-amber-900';
+    }
+
+    // Render Story Cards in Reading Room
+    function renderPosts() {
+      const grid = document.getElementById('posts-grid');
+      const filtered = activeFilter === 'All'
+        ? posts
+        : posts.filter(p => p.category === activeFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 px-6 rounded-3xl border border-dashed border-gray-300 bg-gray-50/60">
+            <p class="text-base font-bold text-gray-800 mb-1">No posts in "${escapeHTML(activeFilter)}" yet</p>
+            <p class="text-sm text-gray-500 mb-4">Click "+ Write a Post" to publish your first entry in this category!</p>
+            <button type="button" onclick="openCustomizer('write')" class="px-5 py-2.5 rounded-full bg-brandPurple text-white text-xs sm:text-sm font-bold">
+              + Write a Post
+            </button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = filtered.map(post => `
+          <article onclick="openPostById(${JSON.stringify(post.id).replace(/"/g, '&quot;')})" class="cursor-pointer rounded-3xl border border-gray-200 p-6 sm:p-7 bg-white hover:border-brandPurple/60 hover:shadow-xl transition-all flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-3.5 py-1 rounded-full text-xs font-bold ${getCategoryBadgeClass(post.category)}">
+                  ${escapeHTML(post.category)}
+                </span>
+                <span class="text-xs font-semibold text-gray-400">By ${escapeHTML(post.author)} &bull; ${escapeHTML(post.readTime || '3 min read')}</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-gray-900 group-hover:text-brandPurple transition-colors mb-2.5 leading-snug">
+                ${escapeHTML(post.title)}
+              </h3>
+              <p class="text-sm text-gray-600 leading-relaxed mb-6">
+                ${escapeHTML(post.excerpt)}
+              </p>
+            </div>
+            <div class="w-full py-2.5 px-4 rounded-full bg-gray-900 group-hover:bg-brandPurple text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              <span>Read Full Post</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      populateReviewStoryDropdown();
+    }
+
+    // Populate Review Dropdown (Defaulting to "Minimalist Style, Confidence, and Being Myself")
+    function populateReviewStoryDropdown() {
+      const select = document.getElementById('review-story-select');
+      const currentVal = select.value;
+      select.innerHTML = posts.map(p => `
+        <option value="${escapeHTML(p.title)}">${escapeHTML(p.title)}</option>
+      `).join('');
+
+      if (currentVal && posts.some(p => p.title === currentVal)) {
+        select.value = currentVal;
+      } else if (posts.some(p => p.title === 'Minimalist Style, Confidence, and Being Myself')) {
+        select.value = 'Minimalist Style, Confidence, and Being Myself';
+      }
+    }
+
+    // Filter Category Tabs
+    function filterPosts(category) {
+      activeFilter = category;
+      const normalizedCategory = String(category || 'All').trim();
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === normalizedCategory) {
+          btn.className = "filter-btn px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-brandPurple text-white shadow-xs transition-all";
+        } else {
+          btn.className = "filter-btn px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-purple-50 hover:text-brandPurple transition-all";
+        }
+      });
+      activeFilter = normalizedCategory;
+      renderPosts();
+    }
+
+    // Open Full-Screen Story Modal
+    function openPostById(id) {
+      const post = posts.find(p => String(p.id) === String(id));
+      if (!post) return;
+
+      document.getElementById('reader-category').textContent = post.category;
+      document.getElementById('reader-author').textContent = 'By ' + post.author;
+      document.getElementById('reader-time').textContent = '• ' + (post.readTime || '3 min read');
+      document.getElementById('reader-title').textContent = post.title;
+
+      const paragraphs = Array.isArray(post.content)
+        ? post.content
+        : String(post.fullText || post.content || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+
+      document.getElementById('reader-content').innerHTML = paragraphs
+        .map(p => `<p>${escapeHTML(p)}</p>`)
+        .join('');
+
+      const jumpBtn = document.getElementById('reader-review-jump');
+      jumpBtn.onclick = () => {
+        closeReaderModal();
+        const select = document.getElementById('review-story-select');
+        select.value = post.title;
+        document.getElementById('reviews').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('review-message').focus();
+      };
+
+      document.getElementById('reader-modal').classList.remove('hidden');
+    }
+
+    function closeReaderModal() {
+      document.getElementById('reader-modal').classList.add('hidden');
+    }
+
+    // Render Reader Reviews & Comments
+    function renderComments() {
+      const list = document.getElementById('reviews-list');
+      document.getElementById('reviews-count').textContent = comments.length;
+
+      list.innerHTML = comments.map(c => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-brandPurple text-white text-xs font-extrabold flex items-center justify-center">
+                ${escapeHTML(c.author.charAt(0).toUpperCase())}
+              </span>
+              <span class="font-bold text-sm text-gray-900">${escapeHTML(c.author)}</span>
+              <span class="text-xs text-gray-400">&bull; ${escapeHTML(c.timestamp)}</span>
+            </div>
+            <span class="px-3 py-0.5 rounded-full pill-lime text-[11px] font-bold">
+              On: ${escapeHTML(c.storyTitle)}
+            </span>
+          </div>
+          <p class="text-sm text-gray-700 leading-relaxed pl-9">
+            ${escapeHTML(c.message)}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    // Handle New Review Submission
+    document.getElementById('review-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const storyTitle = document.getElementById('review-story-select').value;
+      const author = document.getElementById('review-author').value.trim();
+      const message = document.getElementById('review-message').value.trim();
+
+      if (!author || !message) return;
+
+      const newComment = {
+        id: 'comment-' + Date.now(),
+        storyTitle,
+        author,
+        message,
+        timestamp: 'Just now'
+      };
+
+      comments.unshift(newComment);
+      try {
+        localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(comments));
+      } catch (err) {}
+
+      renderComments();
+      document.getElementById('review-message').value = '';
+      showToast('Thank you! Your review has been posted.');
+    });
+
+    // Creator Studio Drawer Controls
+    function openCustomizer(tab = 'write') {
+      switchDrawerTab(tab);
+      document.getElementById('customizer-modal').classList.remove('hidden');
+    }
+
+    function closeCustomizer() {
+      document.getElementById('customizer-modal').classList.add('hidden');
+    }
+
+    function switchDrawerTab(tab) {
+      const writeTab = document.getElementById('drawer-tab-write');
+      const designTab = document.getElementById('drawer-tab-design');
+      const writeForm = document.getElementById('new-post-form');
+      const designPanel = document.getElementById('site-settings-panel');
+
+      if (tab === 'write') {
+        writeTab.className = "py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brandPurple shadow-xs transition-all";
+        designTab.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all";
+        writeForm.classList.remove('hidden');
+        designPanel.classList.add('hidden');
+      } else {
+        designTab.className = "py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brandPurple shadow-xs transition-all";
+        writeTab.className = "py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition-all";
+        designPanel.classList.remove('hidden');
+        writeForm.classList.add('hidden');
+      }
+    }
+
+    // Add New Post from Creator Studio
+    document.getElementById('new-post-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const category = document.getElementById('post-category').value;
+      const author = document.getElementById('post-author').value.trim() || 'David';
+      const title = document.getElementById('post-title').value.trim();
+      const excerpt = document.getElementById('post-excerpt').value.trim();
+      const rawBody = document.getElementById('post-body').value.trim();
+
+      const words = rawBody.split(/\s+/).length;
+      const readTime = Math.max(1, Math.ceil(words / 180)) + ' min read';
+      const contentParagraphs = rawBody.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+
+      const newPost = {
+        id: 'post-' + Date.now(),
+        title,
+        category,
+        author,
+        readTime,
+        excerpt,
+        content: contentParagraphs.length ? contentParagraphs : [rawBody]
+      };
+
+      posts.push(newPost);
+      try {
+        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(posts));
+      } catch (err) {}
+
+      filterPosts('All');
+      this.reset();
+      document.getElementById('post-author').value = 'David';
+      closeCustomizer();
+      showToast("Published '" + title + "' to Storify!");
+    });
+
+    // Live Branding Customizer
+    function updateLiveSite() {
+      const brand = document.getElementById('input-brand').value.trim() || 'Storify';
+      const pill = document.getElementById('input-pill').value.trim() || 'Creative Journal';
+      const prefix = document.getElementById('input-hero-prefix').value.trim() || 'Stories, thoughts, and';
+      const highlight = document.getElementById('input-hero-highlight').value.trim() || 'everyday reflections';
+      const email = document.getElementById('input-email').value.trim() || 'storifynotes@gmail.com';
+
+      document.getElementById('display-brand-name').textContent = brand;
+      document.getElementById('footer-brand-name').textContent = brand;
+      document.getElementById('display-pill-text').textContent = pill;
+      document.getElementById('display-hero-prefix').textContent = prefix;
+      document.getElementById('display-hero-highlight').textContent = highlight;
+
+      const emailLink = document.getElementById('display-contact-email');
+      emailLink.textContent = email;
+      emailLink.setAttribute('href', 'mailto:' + email);
+
+      document.title = brand + ' | ' + prefix + ' ' + highlight;
+    }
+
+    // Copy Contact Email to Clipboard
+    function copyContactEmail() {
+      const emailLink = document.getElementById('display-contact-email');
+      const emailText = emailLink ? emailLink.textContent.trim() : 'storifynotes@gmail.com';
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = emailText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Copied ' + emailText + '!');
+      } catch (err) {
+        showToast('Email: ' + emailText);
+      }
+    }
+
+    // Reset Default Posts
+    function resetAllData() {
+      posts = [...defaultPosts];
+      comments = [...defaultComments];
+      try {
+        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(posts));
+        localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(comments));
+      } catch (err) {}
+      filterPosts('All');
+      renderComments();
+      closeCustomizer();
+      showToast('Default stories and reviews restored!');
+    }
+
+    // Download Standalone index.html
+    function downloadCustomHTML() {
+      closeCustomizer();
+      setTimeout(() => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded index.html!');
+      }, 150);
+    }
+
+    // Toast Notification Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // Safe HTML Escaping
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initial Render on Load
+    renderPosts();
+    renderComments();
+  </script>
+</body>
+</html>
+```
